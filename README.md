@@ -9,7 +9,7 @@
 
 ## 1. 프로젝트 개요 및 정량 설계 목표
 
-차량의 전동화 및 ADAS·Steer-by-Wire 적용이 확대되면서, 전동식 조향장치(EPS)는 목표 조향각을 신속·정확하게 추종하는 동시에 **12 V 배터리 전압 포화(`±12 V`), 노면 요철 충격 외란(`2.0 N·m`), 고주파 센서 노이즈(`100 Hz`), 기구부 강성·마찰 변동(`±20%`)**을 안정적으로 견뎌야 합니다.
+차량의 전동화 및 ADAS·Steer-by-Wire 적용이 확대되면서, 전동식 조향장치(EPS)는 목표 조향각을 신속·정확하게 추종하는 동시에 **12 V 배터리 전압 포화**(`±12 V`), **노면 요철 충격 외란**(`2.0 N·m`), **고주파 센서 노이즈**(`100 Hz`), **기구부 강성·마찰 변동**(`±20%`)을 안정적으로 견뎌야 합니다.
 
 본 프로젝트는 12 V 승용차 컬럼형 EPS(정격 ~500 W, 감속비 `N = 16.5`, 구속 최대 전류 `60 A` / 최대 보조토크 `54.45 N·m`)를 지배방정식에서 출발해 선형화·전달함수 유도 → Simulink 물리 플랜트 정합성 검증 → **근궤적(`PID+Lag`)** 및 **보드선도(`PI+Lead`)** 두 이론 설계 기법 구현 → 5대 현실 제약 조건 검증 및 동일 조건 종합 비교까지 전 과정을 재현 가능한 파이프라인으로 완성했습니다.
 
@@ -29,7 +29,7 @@
 ## 2. 물리 모델링 · 선형화 및 Simulink 플랜트 검증 (Stage 1)
 
 ### 2.1 지배방정식 및 원점 선형화 (`params_eps.m`, `step1_modeling.m`)
-DC 보조모터 전기자 회로(KVL)와 조향 출력축 회전 운동방정식에 비선형 쿨롱 마찰 $T_{\text{fric,nl}}(\dot{\theta}_{\text{out}}) = T_c\tanh(\dot{\theta}_{\text{out}}/\omega_0)$과 타이어 복원 토크 $T_{\text{sat,nl}}(\theta_{\text{out}}) = T_{\text{sat,max}}\tanh(\theta_{\text{out}}/\theta_0)$를 반영하고, 직진 평형점 근방에서 $\tanh(x) \approx x$ 1차 테일러 선형화를 적용해 3차 전압 전달함수 $G_p(s)$와 노면 외란 전달함수 $G_d(s)$를 유도했습니다.
+DC 보조모터 전기자 회로(KVL)와 조향 출력축 회전 운동방정식에 비선형 쿨롱 마찰 $`T_{\text{fric,nl}}(\dot{\theta}_{\text{out}}) = T_c\tanh(\dot{\theta}_{\text{out}}/\omega_0)`$ 및 타이어 복원 토크 $`T_{\text{sat,nl}}(\theta_{\text{out}}) = T_{\text{sat,max}}\tanh(\theta_{\text{out}}/\theta_0)`$ 를 반영하고, 직진 평형점 근방에서 $`\tanh(x) \approx x`$ 1차 테일러 선형화를 적용해 3차 전압 전달함수 $`G_p(s)`$ 와 노면 외란 전달함수 $`G_d(s)`$ 를 유도했습니다.
 
 $$G_p(s) = \frac{\Theta_{\text{out}}(s)}{V_a(s)} = \frac{0.9075}{1.0823\times 10^{-4}s^3 + 0.02736s^2 + 0.9063s + 1.600} = \frac{8384.92}{(s+214.02)(s+36.93)(s+1.87)}$$
 
@@ -50,7 +50,7 @@ $$G_d(s) = \frac{\Theta_{\text{out}}(s)}{T_{\text{load}}(s)} = \frac{-(0.0008s +
 | ![개루프 응답](figures/Fig1_3_openloop_step_bode.png) | ![미보상 한계](figures/Fig1_4_uncompensated_baseline.png) |
 
 ### 2.2 Simulink 플랜트 정합성 검증 (`build_eps_plant.m`, `eps_plant.slx`)
-* 제어기를 제외한 기본 물리 플랜트(`eps_plant.slx`)의 전압 입력($G_p$) 및 외란 토크($G_d$) 경로 모두 MATLAB 이론 전달함수 응답과 **최대 오차 $< 10^{-4}\text{ rad}$** 일치를 검증했습니다.
+* 제어기를 제외한 기본 물리 플랜트(`eps_plant.slx`)의 전압 입력($`G_p`$) 및 외란 토크($`G_d`$) 경로 모두 MATLAB 이론 전달함수 응답과 **최대 오차** $`< 10^{-4}\text{ rad}`$ 일치를 검증했습니다.
 
 ![Simulink 물리 플랜트 vs 전달함수 일치 검증](figures/Fig1_5_simulink_vs_tf.png)
 
@@ -72,7 +72,7 @@ $$G_d(s) = \frac{\Theta_{\text{out}}(s)}{T_{\text{load}}(s)} = \frac{-(0.0008s +
 ## 4. 보드선도(Bode Plot) 기반 PI+Lead 6단계 반복 설계 (Stage 3-1)
 
 * 실제 12 V 차량 배터리 전압 제한과 주파수 여유(`PM ≥ 50°`, `GM ≥ 10 dB`)를 동시 충족하기 위해 **6단계 반복 설계**를 수행했습니다 ([`step3_bode_simulink.m`](step3_bode_simulink.m)).
-* 최종 6차 제어기($K = 17.4264$, $\omega_c = 26\text{ rad/s}$, $\omega_i = 2.0$, $\omega_z = 15.01$, $\omega_p = 45.03\text{ rad/s}$, Lead 극점/영점비 `3`)로 **PM `77.65°` · GM `19.44 dB` · 최대 요구 전압 `10.46 V` (12 V 무포화) · `%OS 0.21%`**를 달성했습니다.
+* 최종 6차 제어기($`K = 17.4264`$, $`\omega_c = 26\text{ rad/s}`$, $`\omega_i = 2.0`$, $`\omega_z = 15.01`$, $`\omega_p = 45.03\text{ rad/s}`$, Lead 극점/영점비 `3`)로 **PM `77.65°` · GM `19.44 dB` · 최대 요구 전압 `10.46 V`**(12 V 무포화) · **`%OS 0.21%`** 성능을 달성했습니다.
 
 ![미보상 vs 최종 6차 PI+Lead 보드선도](figures/Fig2_4_bode_before_after.png)
 
@@ -114,7 +114,7 @@ $$G_d(s) = \frac{\Theta_{\text{out}}(s)}{T_{\text{load}}(s)} = \frac{-(0.0008s +
 | **Ramp 오차율 (0.20 rad 기준)** | $\le 2.0\%$ | 발산 | **1.25%** | 12.65% *(기울기 기준 5.06%)* |
 | **위상 여유 (PM) / 이득 여유 (GM)** | `≥ 50° / ≥ 10 dB` | `∞ / 47.98 dB` | **65.53° / 19.18 dB** | **77.65° / 19.44 dB** |
 | **외란 최대 이탈 / ±2% 회복** | $\le 0.50\text{ s}$ | `-0.1577 rad` | **`-0.0077 rad` / `0.3140 s`** | `-0.0174 rad` / `1.0235 s` |
-| **초기 요구 최대 전압** | **$\le 12.0\text{ V}$** | 0.20 V | 64.87 V *(12 V 초과)* | **10.46 V *(무포화)*** |
+| **초기 요구 최대 전압** | **$`\le 12.0\text{ V}`$** | 0.20 V | 64.87 V *(12 V 초과)* | **10.46 V** *(무포화)* |
 
 ![최종 종합 비교](figures/Fig4_1_final_comparison.png)
 
