@@ -1,5 +1,5 @@
 % step2_root_locus.m
-% 2026 제어공학응용 Term Project (23조) | 이광훈
+% 2026 제어공학응용 Term Project (23조) — Stage 2: Root Locus Design
 % 실행 순서  1~4 제어기 설계 → 5 성능 검증 → 6 그림 출력 → 7 결과 저장
 
 %% 1. 공통 모델과 시뮬레이션 시간
