@@ -5,7 +5,7 @@ if ~exist('BATCH_MODE', 'var') || ~BATCH_MODE
 end
 
 folder = fileparts(mfilename('fullpath'));
-run(fullfile(folder,'params_eps.m'));
+run(fullfile(fileparts(folder),'params_eps.m'));
 
 src = 'eps_simulink';
 mdl = 'eps_simulink_antiwindup';

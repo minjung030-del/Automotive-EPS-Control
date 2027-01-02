@@ -3,10 +3,11 @@
 % 실행 순서  1~4 제어기 설계 → 5 성능 검증 → 6 그림 출력 → 7 결과 저장
 
 %% 1. 공통 모델과 시뮬레이션 시간
+outDir = fileparts(mfilename('fullpath'));
+addpath(fileparts(outDir));
 params_eps;
 s = tf('s');
 time = (0:0.0005:sim_cfg.T_end)';        % 0.5 ms 간격 [s]
-outDir = fileparts(mfilename('fullpath'));
 
 %% 2. 비교 기준 P와 초기 PI 설계
 % P는 실축 -12에서, PI는 정착시간 경계 -10 ± 10j에서 설계한다.

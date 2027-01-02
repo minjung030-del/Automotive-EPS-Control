@@ -7,10 +7,12 @@
 if ~exist('BATCH_MODE', 'var') || ~BATCH_MODE
     close all; clc;
 end
+stageDir = fileparts(mfilename('fullpath'));
+if isempty(stageDir), stageDir = pwd; end
+rootDir = fileparts(stageDir);
+addpath(rootDir);
 params_eps;
 
-rootDir = fileparts(mfilename('fullpath'));
-if isempty(rootDir), rootDir = pwd; end
 fig_dir = fullfile(rootDir, 'figures');
 if ~exist(fig_dir, 'dir')
     mkdir(fig_dir);
@@ -21,17 +23,17 @@ fprintf('--- [Step 4] 근궤적(PID+Lag) vs 보드선도(PI+Lead) 종합 비교 
 %% 1. 파트 2(Crl) 및 파트 3(Cbode) 최종 제어기 불러오기
 s = tf('s');
 
-% 파트 2 제어기 (controller.mat의 Crl 로드)
-matRL = fullfile(rootDir, 'controller.mat');
+% 파트 2 제어기 (stage2_root_locus/controller.mat의 Crl 로드)
+matRL = fullfile(rootDir, 'stage2_root_locus', 'controller.mat');
 if exist(matRL, 'file')
     tmpRL = load(matRL, 'Crl');
     Crl = tmpRL.Crl;
 else
-    error('controller.mat 파일이 없습니다. step2_root_locus를 먼저 실행하세요.');
+    error('stage2_root_locus/controller.mat 파일이 없습니다. step2_root_locus를 먼저 실행하세요.');
 end
 
-% 파트 3 제어기 (controller_bode.mat 로드, 없으면 6차 최종 파라미터로 생성)
-matBode = fullfile(rootDir, 'controller_bode.mat');
+% 파트 3 제어기 (stage3_bode_simulink/controller_bode.mat 로드, 없으면 6차 최종 파라미터로 생성)
+matBode = fullfile(rootDir, 'stage3_bode_simulink', 'controller_bode.mat');
 if exist(matBode, 'file')
     tmpB = load(matBode, 'Cbode');
     Cbode = tmpB.Cbode;
@@ -130,7 +132,7 @@ for i = 1:nC
 end
 
 disp(metrics);
-writetable(metrics, fullfile(rootDir, 'comparison_final.csv'));
+writetable(metrics, fullfile(stageDir, 'comparison_final.csv'));
 
 %% 3. 종합 비교 그래프 생성 및 저장 (2x2 레이아웃)
 f_cmp = figure('Name', 'Fig4-1 Final Controller Comparison', ...

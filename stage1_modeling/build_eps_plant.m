@@ -10,21 +10,25 @@
 if ~exist('BATCH_MODE', 'var') || ~BATCH_MODE
     close all; clc;
 end
+stageDir = fileparts(mfilename('fullpath'));
+rootDir  = fileparts(stageDir);
+addpath(rootDir);
 params_eps;
 
-fig_dir = fullfile(pwd, 'figures');
+fig_dir = fullfile(rootDir, 'figures');
 if ~exist(fig_dir, 'dir')
     mkdir(fig_dir);
 end
 
 modelName = 'eps_plant';
+modelFile = fullfile(stageDir, [modelName '.slx']);
 
 % 기존에 동일 이름 모델이 열려 있거나 파일이 있으면 닫고 새로 생성
 if bdIsLoaded(modelName)
     close_system(modelName, 0);
 end
-if exist([modelName '.slx'], 'file')
-    delete([modelName '.slx']);
+if exist(modelFile, 'file')
+    delete(modelFile);
 end
 
 fprintf('--- [build_eps_plant] 기본 EPS 플랜트 모델 생성 시작 ---\n');
@@ -167,8 +171,8 @@ add_line(modelName, 'EPS_Plant/1',  'Scope_theta/1', 'autorouting', 'on');
 add_line(modelName, 'EPS_Plant/2',  'Log_omega/1',   'autorouting', 'on');
 add_line(modelName, 'EPS_Plant/3',  'Log_ia/1',      'autorouting', 'on');
 
-save_system(modelName);
-fprintf('   %s.slx 생성 및 저장 완료\n', modelName);
+save_system(modelName, modelFile);
+fprintf('   %s 생성 및 저장 완료\n', modelFile);
 
 %% 4. Simulink 플랜트와 MATLAB 전달함수(Gp, Gd) 응답 일치 검증
 % ode45 가변 스텝 출력 시간(t_sim)은 간격이 일정하지 않아 step() 비교용 균일 시간축 생성

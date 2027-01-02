@@ -6,7 +6,7 @@ end
 %% 1. Load Model and Parameters
 
 projectDir = fileparts(mfilename('fullpath'));
-run(fullfile(projectDir,'params_eps.m'));
+run(fullfile(fileparts(projectDir),'params_eps.m'));
 
 modelName = 'eps_simulink';
 modelFile = fullfile(projectDir,'eps_simulink.slx');

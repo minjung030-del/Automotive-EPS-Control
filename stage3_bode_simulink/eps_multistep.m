@@ -6,7 +6,7 @@ end
 
 folder = fileparts(mfilename('fullpath'));
 if isempty(folder), folder = pwd; end
-run(fullfile(folder,'params_eps.m'));
+run(fullfile(fileparts(folder),'params_eps.m'));
 
 %% 1. Load Designed PI + Lead Controller
 src = 'eps_simulink';

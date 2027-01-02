@@ -4,6 +4,7 @@ if ~exist('BATCH_MODE', 'var') || ~BATCH_MODE
 end
 
 %% 1. EPS Plant 및 공통 파라미터 불러오기
+addpath(fileparts(fileparts(mfilename('fullpath'))));
 params_eps;
 
 %% 2. 제어기 설계 파라미터

@@ -6,10 +6,13 @@
 if ~exist('BATCH_MODE', 'var') || ~BATCH_MODE
     close all; clc;
 end
+stageDir = fileparts(mfilename('fullpath'));
+rootDir  = fileparts(stageDir);
+addpath(rootDir);
 params_eps;
 
 % 결과 그래프 저장용 폴더 생성
-fig_dir = fullfile(pwd, 'figures');
+fig_dir = fullfile(rootDir, 'figures');
 if ~exist(fig_dir, 'dir')
     mkdir(fig_dir);
 end

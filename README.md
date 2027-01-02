@@ -58,20 +58,20 @@ $$G_d(s) = \frac{\Theta_{\text{out}}(s)}{T_{\text{load}}(s)} = \frac{-(0.0008s +
 
 ## 3. 근궤적(Root Locus) 기반 PID+Lag 설계 및 강인성 검증 (Stage 2)
 
-* 초기 PI 제어기($s_d = -10 \pm 10j$)의 초과율 `27.01%` 원인을 부분분수 잔여계수로 규명한 뒤, 플랜트의 느린 극점(`-1.8703`, `-36.9335`) 상쇄 + `250 rad/s` 미분 필터 + 4배 Lag 보상기 `(s + 4/3)/(s + 1/3)`을 직렬 결합해 **6차 폐루프 전 극점 LHP 안정** (`Krl = 324.3591`, `-z = -36.3760`)을 달성했습니다 ([`step2_root_locus.m`](step2_root_locus.m)).
-* 기구부 강성($K_{eq}$)과 감쇠($B_{eq}$)를 각각 `80% / 100% / 120%`로 동시 변동시킨 **9개 조합 강인성 검증 전원 PASS** (`9/9`, 최악 `%OS = 4.817% ≤ 5%`, `Ts = 0.2555 s ≤ 0.40 s`, `Ramp 오차 = 1.498% ≤ 2%`, [`verification.csv`](verification.csv)).
+* 초기 PI 제어기($s_d = -10 \pm 10j$)의 초과율 `27.01%` 원인을 부분분수 잔여계수로 규명한 뒤, 플랜트의 느린 극점(`-1.8703`, `-36.9335`) 상쇄 + `250 rad/s` 미분 필터 + 4배 Lag 보상기 `(s + 4/3)/(s + 1/3)`을 직렬 결합해 **6차 폐루프 전 극점 LHP 안정** (`Krl = 324.3591`, `-z = -36.3760`)을 달성했습니다 ([`stage2_root_locus/step2_root_locus.m`](stage2_root_locus/step2_root_locus.m)).
+* 기구부 강성($K_{eq}$)과 감쇠($B_{eq}$)를 각각 `80% / 100% / 120%`로 동시 변동시킨 **9개 조합 강인성 검증 전원 PASS** (`9/9`, 최악 `%OS = 4.817% ≤ 5%`, `Ts = 0.2555 s ≤ 0.40 s`, `Ramp 오차 = 1.498% ≤ 2%`, [`stage2_root_locus/verification.csv`](stage2_root_locus/verification.csv)).
 
 | P · PI · PID · 최종 PID+Lag 근궤적 (`locus.png`) | Step · Ramp 추종 응답 비교 (`comparison.png`) |
 | :---: | :---: |
-| ![근궤적](locus.png) | ![Step Ramp 비교](comparison.png) |
+| ![근궤적](stage2_root_locus/locus.png) | ![Step Ramp 비교](stage2_root_locus/comparison.png) |
 
-![강성·감쇠 ±20% 변동 9조합 강인성 응답](responses.png)
+![강성·감쇠 ±20% 변동 9조합 강인성 응답](stage2_root_locus/responses.png)
 
 ---
 
 ## 4. 보드선도(Bode Plot) 기반 PI+Lead 6단계 반복 설계 (Stage 3-1)
 
-* 실제 12 V 차량 배터리 전압 제한과 주파수 여유(`PM ≥ 50°`, `GM ≥ 10 dB`)를 동시 충족하기 위해 **6단계 반복 설계**를 수행했습니다 ([`step3_bode_simulink.m`](step3_bode_simulink.m)).
+* 실제 12 V 차량 배터리 전압 제한과 주파수 여유(`PM ≥ 50°`, `GM ≥ 10 dB`)를 동시 충족하기 위해 **6단계 반복 설계**를 수행했습니다 ([`stage3_bode_simulink/step3_bode_simulink.m`](stage3_bode_simulink/step3_bode_simulink.m)).
 * 최종 6차 제어기($`K = 17.4264`$, $`\omega_c = 26\text{ rad/s}`$, $`\omega_i = 2.0`$, $`\omega_z = 15.01`$, $`\omega_p = 45.03\text{ rad/s}`$, Lead 극점/영점비 `3`)로 **PM `77.65°` · GM `19.44 dB` · 최대 요구 전압 `10.46 V`**(12 V 무포화) · **`%OS 0.21%`** 성능을 달성했습니다.
 
 ![미보상 vs 최종 6차 PI+Lead 보드선도](figures/Fig2_4_bode_before_after.png)
@@ -102,7 +102,7 @@ $$G_d(s) = \frac{\Theta_{\text{out}}(s)}{T_{\text{load}}(s)} = \frac{-(0.0008s +
 
 ## 6. 동일 조건 종합 비교 및 공학적 결론 (Stage 4)
 
-기준 입력: Step `0.20 rad`, Ramp `0.50 rad/s`, 노면 외란 `2.0 N·m @ t = 1.5 s` ([`step4_compare.m`](step4_compare.m), [`comparison_final.csv`](comparison_final.csv)).
+기준 입력: Step `0.20 rad`, Ramp `0.50 rad/s`, 노면 외란 `2.0 N·m @ t = 1.5 s` ([`stage4_compare/step4_compare.m`](stage4_compare/step4_compare.m), [`stage4_compare/comparison_final.csv`](stage4_compare/comparison_final.csv)).
 
 | 성능 지표 | 설계 목표 | 미보상 (`C=1`) | 근궤적 (`PID+Lag`) | 보드선도 (`PI+Lead`) |
 | :--- | :---: | :---: | :---: | :---: |
@@ -129,20 +129,30 @@ $$G_d(s) = \frac{\Theta_{\text{out}}(s)}{T_{\text{load}}(s)} = \frac{-(0.0008s +
 
 ```text
 Automotive-EPS-Control/
-├── run_all.m                      # Stage 1~4 전 단계 통합 Batch 실행 스크립트
-├── params_eps.m                   # 12V C-EPS 물리 파라미터, 전달함수(Gp, Gd) 및 목표 규격
-├── step1_modeling.m               # Stage 1: 선형화 · 개루프 · 미보상 분석
-├── build_eps_plant.m              # Stage 1: Simulink 물리 플랜트 생성 및 전달함수 오차 검증
-├── eps_plant.slx                  # 기본 EPS 물리 플랜트 Simulink 모델
-├── step2_root_locus.m             # Stage 2: 근궤적(PID+Lag) 설계 및 ±20% 9조합 검증
-├── private/                       # Stage 2 설계 · 검증 보조 함수 모음
-├── step3_bode_simulink.m          # Stage 3: 보드선도 6차 PI+Lead 설계
-├── eps_saturation.m / eps_disturbance.m / eps_dfltr.m / eps_antiwindup.m / eps_multistep.m
-├── eps_simulink*.slx              # 현실 제약 조건(포화/외란/필터/Anti-windup) Simulink 모델
-├── step4_compare.m                # Stage 4: 미보상 vs 근궤적 vs 보드선도 동일 조건 종합 비교
-├── figures/                       # Stage 1~4 전체 그래프 및 Simulink 플랜트 블록도
-├── *.csv / controller.mat         # 정량 비교 및 파라미터 변동 검증 데이터
-└── docs/최종설계보고서_Public.docx  # 최종 설계 보고서 (23p, 개인정보 마스킹 공개본)
+├── run_all.m                                  # Stage 1~4 전 단계 통합 Batch 실행 스크립트
+├── params_eps.m                               # 전 단계 공통 12V C-EPS 물리 파라미터·전달함수(Gp, Gd)
+├── stage1_modeling/                           # Stage 1: 물리 모델링·선형화 및 기본 Simulink 플랜트
+│   ├── step1_modeling.m
+│   ├── build_eps_plant.m
+│   └── eps_plant.slx
+├── stage2_root_locus/                         # Stage 2: 근궤적(PID+Lag) 설계 및 ±20% 9조합 강인성 검증
+│   ├── step2_root_locus.m
+│   ├── private/                               # Stage 2 설계·검증 보조 함수 모음
+│   ├── controller.mat
+│   ├── comparison.csv / poles.csv / trial.csv / verification.csv
+│   └── locus.png / comparison.png / responses.png
+├── stage3_bode_simulink/                      # Stage 3: 보드선도(PI+Lead) 및 5대 현실 제약 Simulink 검증
+│   ├── step3_bode_simulink.m
+│   ├── eps_saturation.m / eps_disturbance.m / eps_dfltr.m / eps_antiwindup.m / eps_multistep.m
+│   └── eps_simulink*.slx
+├── stage4_compare/                            # Stage 4: 미보상 vs 근궤적 vs 보드선도 동일 조건 종합 비교
+│   ├── step4_compare.m
+│   └── comparison_final.csv
+├── figures/                                   # Stage 1~4 대표 보고서용 그래프 및 Simulink 블록도
+└── docs/                                      # 최종 설계 보고서 및 시스템/SIL·PIL 확장 가이드
+    ├── 최종설계보고서_Public.docx
+    ├── 01_SYSTEM_OVERVIEW.md
+    └── 02_LEVEL1_SIL_AND_LEVEL2_PIL_GUIDE.md
 ```
 
 ```matlab
